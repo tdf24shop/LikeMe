@@ -1,25 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Community, Language, Post, TabId, User } from '../types/litesms';
 import { t } from '../utils/i18n';
+import { getProfileCompleteness } from '../utils/store';
 import { Avatar } from './Avatar';
 import {
   Bell,
-  Globe,
+  GroupsPagesIcon,
   Home,
-  MapPin,
   Menu,
   MessageCircle,
-  Plus,
   Search,
-  Settings,
   Shield,
   SquarePlus,
   UserIcon,
   Users,
-  UsersRound,
   VerifiedCheck,
   X,
 } from './Icons';
+import { QuickActionsMenuTable } from './QuickActionsMenuTable';
 
 interface HeaderNavProps {
   currentUser: User;
@@ -34,6 +32,10 @@ interface HeaderNavProps {
   unreadCount: number;
   unreadNotificationsCount: number;
   pendingFriendsCount: number;
+  myPostsCount?: number;
+  myFriendsCount?: number;
+  storiesCount?: number;
+  savedPostsCount?: number;
   language: Language;
   onToggleLanguage: () => void;
 }
@@ -51,6 +53,10 @@ export function HeaderNav({
   unreadCount,
   unreadNotificationsCount,
   pendingFriendsCount,
+  myPostsCount = 0,
+  myFriendsCount = 0,
+  storiesCount = 0,
+  savedPostsCount = 0,
   language,
   onToggleLanguage,
 }: HeaderNavProps) {
@@ -66,7 +72,10 @@ export function HeaderNav({
   const mobileSearchInputRef = useRef<HTMLInputElement | null>(null);
 
   const isMenuTabActive =
-    activeTab === 'groups' || activeTab === 'map' || activeTab === 'settings';
+    activeTab === 'groups' ||
+    activeTab === 'saved' ||
+    activeTab === 'map' ||
+    activeTab === 'settings';
 
   useEffect(() => {
     function onDocClick(ev: MouseEvent) {
@@ -95,11 +104,16 @@ export function HeaderNav({
         setSearchFocused(true);
       }
     }
+    function onOpenMenuEvent() {
+      setMenuOpen(true);
+    }
     document.addEventListener('mousedown', onDocClick);
     document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('likeme-open-menu', onOpenMenuEvent);
     return () => {
       document.removeEventListener('mousedown', onDocClick);
       document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('likeme-open-menu', onOpenMenuEvent);
     };
   }, []);
 
@@ -221,7 +235,7 @@ export function HeaderNav({
                       className="ls-plus-icon-box green"
                       style={{ width: 32, height: 32, borderRadius: 8 }}
                     >
-                      <UsersRound size={15} />
+                      <GroupsPagesIcon size={16} strokeWidth={2} />
                     </span>
                     <span className="ls-search-item-meta">
                       <strong className="ls-truncate" style={{ fontSize: 13 }}>
@@ -271,135 +285,33 @@ export function HeaderNav({
   }
 
   function renderMenuPopover(mobileAligned = false) {
+    const completeness = getProfileCompleteness(currentUser);
     return (
       <div
-        className={`ls-plus-menu ${mobileAligned ? 'mobile-left' : ''}`}
+        className={`ls-plus-menu ls-menu-table-popover ${mobileAligned ? 'mobile-left' : ''}`}
         role="menu"
         aria-label={t(language, 'menuTitle')}
       >
-        <div className="ls-plus-menu-title">{t(language, 'menuTitle')}</div>
-
-        <button
-          type="button"
-          role="menuitem"
-          className="ls-plus-item"
-          onClick={handlePickCreatePost}
-        >
-          <span className="ls-plus-icon-box blue">
-            <Plus size={17} strokeWidth={2.4} />
-          </span>
-          <span className="ls-plus-text">
-            <strong>{t(language, 'postModalTitle')}</strong>
-            <small>{t(language, 'plusCreatePostDesc')}</small>
-          </span>
-        </button>
-
-        <div className="ls-plus-sep" />
-
-        <button
-          type="button"
-          role="menuitem"
-          className={`ls-plus-item ${activeTab === 'groups' ? 'active' : ''}`}
-          onClick={() => handlePickTab('groups')}
-        >
-          <span className="ls-plus-icon-box green">
-            <UsersRound size={17} />
-          </span>
-          <span className="ls-plus-text">
-            <strong>{t(language, 'tabGroups')}</strong>
-            <small>{t(language, 'plusGroupsDesc')}</small>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          role="menuitem"
-          className={`ls-plus-item ${activeTab === 'map' ? 'active' : ''}`}
-          onClick={() => handlePickTab('map')}
-        >
-          <span className="ls-plus-icon-box teal">
-            <MapPin size={17} />
-          </span>
-          <span className="ls-plus-text">
-            <strong>{t(language, 'tabMap')}</strong>
-            <small>{t(language, 'plusMapDesc')}</small>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          role="menuitem"
-          className={`ls-plus-item ${activeTab === 'notifications' ? 'active' : ''}`}
-          onClick={() => handlePickTab('notifications')}
-        >
-          <span className="ls-plus-icon-box amber">
-            <Bell size={17} />
-          </span>
-          <span className="ls-plus-text">
-            <strong>
-              {t(language, 'tabNotifications')}
-              {unreadNotificationsCount > 0 ? ` (${unreadNotificationsCount})` : ''}
-            </strong>
-            <small>
-              {unreadNotificationsCount > 0
-                ? `${unreadNotificationsCount} ${t(language, 'unreadLabel')}`
-                : t(language, 'allCaughtUp')}
-            </small>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          role="menuitem"
-          className={`ls-plus-item ${activeTab === 'settings' ? 'active' : ''}`}
-          onClick={() => handlePickTab('settings')}
-        >
-          <span className="ls-plus-icon-box slate">
-            <Settings size={17} />
-          </span>
-          <span className="ls-plus-text">
-            <strong>{t(language, 'tabSettings')}</strong>
-            <small>{t(language, 'plusSettingsDesc')}</small>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          role="menuitem"
-          className="ls-plus-item"
-          onClick={() => {
+        <QuickActionsMenuTable
+          currentUser={currentUser}
+          activeTab={activeTab}
+          language={language}
+          isAdminUser={isAdminUser}
+          postsCount={myPostsCount}
+          storiesCount={storiesCount}
+          friendsCount={myFriendsCount}
+          unreadNotificationsCount={unreadNotificationsCount}
+          unreadMessagesCount={unreadCount}
+          communitiesCount={communities.length}
+          savedPostsCount={savedPostsCount}
+          completenessPercent={completeness.percent}
+          onSelectTab={handlePickTab}
+          onOpenCreatePost={handlePickCreatePost}
+          onToggleLanguage={() => {
             onToggleLanguage();
             setMenuOpen(false);
           }}
-        >
-          <span className="ls-plus-icon-box slate">
-            <Globe size={17} />
-          </span>
-          <span className="ls-plus-text">
-            <strong>{t(language, 'languageLabel')}</strong>
-            <small>{language === 'bn' ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন'}</small>
-          </span>
-        </button>
-
-        {isAdminUser && (
-          <>
-            <div className="ls-plus-sep" />
-            <button
-              type="button"
-              role="menuitem"
-              className={`ls-plus-item ${activeTab === 'admin' ? 'active' : ''}`}
-              onClick={() => handlePickTab('admin')}
-            >
-              <span className="ls-plus-icon-box red">
-                <Shield size={17} />
-              </span>
-              <span className="ls-plus-text">
-                <strong>{t(language, 'adminBadgeBtn')}</strong>
-                <small>Super Admin Panel</small>
-              </span>
-            </button>
-          </>
-        )}
+        />
       </div>
     );
   }
@@ -515,7 +427,7 @@ export function HeaderNav({
         </nav>
 
         <div className="ls-topbar-actions">
-          {/* Mobile Action Trio matching reference Image 1: [+] [Search] [Messenger] */}
+          {/* Mobile Action Trio: [+] [Search] [Groups & Pages] (swapped with Messenger) */}
           <button
             type="button"
             className="ls-fb-icon-btn ls-mobile-only-btn"
@@ -536,18 +448,14 @@ export function HeaderNav({
           </button>
           <button
             type="button"
-            className={`ls-fb-icon-btn ls-bell-btn ls-mobile-only-btn ${activeTab === 'messenger' ? 'active' : ''}`}
-            onClick={() => handlePickTab('messenger')}
-            aria-label={t(language, 'tabMessenger')}
-            title={t(language, 'tabMessenger')}
+            className={`ls-fb-icon-btn ls-bell-btn ls-mobile-only-btn ${activeTab === 'groups' ? 'active' : ''}`}
+            onClick={() => handlePickTab('groups')}
+            aria-label={t(language, 'tabGroups')}
+            title={t(language, 'tabGroups')}
           >
-            <MessageCircle
-              size={22}
-              strokeWidth={2.2}
-              fill={activeTab === 'messenger' ? 'currentColor' : 'none'}
-            />
-            {unreadCount > 0 && (
-              <span className="ls-bell-badge tabular">{unreadCount}</span>
+            <GroupsPagesIcon size={23} strokeWidth={activeTab === 'groups' ? 2.25 : 2} active={activeTab === 'groups'} />
+            {communities.length > 0 && (
+              <span className="ls-bell-badge tabular">{communities.length}</span>
             )}
           </button>
 
@@ -646,7 +554,7 @@ export function HeaderNav({
         </div>
       )}
 
-      {/* Mobile / Tablet 5-Icon Bar matching reference Image 1: Home | Groups | Friends | Notifications | Avatar Profile */}
+      {/* Mobile / Tablet 5-Icon Bar: Home | Messenger | Friends | Notifications | Avatar Profile */}
       <nav className="ls-mobile-icon-bar" aria-label="Mobile navigation">
         <button
           type="button"
@@ -666,15 +574,19 @@ export function HeaderNav({
 
         <button
           type="button"
-          className={`ls-mob-icon-tab ${activeTab === 'groups' ? 'active' : ''}`}
-          onClick={() => onSelectTab('groups')}
-          aria-label={t(language, 'tabGroups')}
-          aria-current={activeTab === 'groups' ? 'page' : undefined}
+          className={`ls-mob-icon-tab ${activeTab === 'messenger' ? 'active' : ''}`}
+          onClick={() => onSelectTab('messenger')}
+          aria-label={t(language, 'tabMessenger')}
+          aria-current={activeTab === 'messenger' ? 'page' : undefined}
         >
           <span className="ls-mob-icon-wrap">
-            <UsersRound size={24} strokeWidth={activeTab === 'groups' ? 2.4 : 2} />
-            {communities.length > 0 && (
-              <span className="ls-mob-red-badge tabular">{communities.length}</span>
+            <MessageCircle
+              size={24}
+              strokeWidth={activeTab === 'messenger' ? 2.4 : 2}
+              fill={activeTab === 'messenger' ? 'currentColor' : 'none'}
+            />
+            {unreadCount > 0 && (
+              <span className="ls-mob-red-badge tabular">{unreadCount}</span>
             )}
           </span>
         </button>

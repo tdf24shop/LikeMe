@@ -12,6 +12,7 @@ import {
   Bell,
   Copy,
   Download,
+  ExternalLink,
   KeyRound,
   Lock,
   LogOut,
@@ -20,6 +21,7 @@ import {
   Wifi,
   X,
 } from './Icons';
+import { AppsGeyserExportModal } from './AppsGeyserExportModal';
 
 interface SettingsViewProps {
   currentUser: User;
@@ -55,6 +57,7 @@ export function SettingsView({
 }: SettingsViewProps) {
   const prefs = getUserPreferences(currentUser);
   const [showPwModal, setShowPwModal] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
@@ -445,19 +448,37 @@ export function SettingsView({
 
         <div className="ls-setting-row">
           <div className="ls-setting-info">
-            <div className="ls-setting-title">{t(language, 'exportTitle')}</div>
-            <div className="ls-setting-desc">{t(language, 'exportDesc')}</div>
+            <div className="ls-setting-title">
+              {language === 'bn'
+                ? 'AppsGeyser APK ও একক HTML কোড'
+                : 'AppsGeyser APK & Single-File HTML'}
+            </div>
+            <div className="ls-setting-desc">
+              {language === 'bn'
+                ? 'সম্পূর্ণ কোড প্রিভিউ দেখুন, কপি করুন বা likeme-appsgeyser.html ডাউনলোড করুন।'
+                : 'Preview all code, copy it, or download likeme-appsgeyser.html for APK builds.'}
+            </div>
           </div>
-          <a
-            href="/litesms-standalone.html"
-            download="litesms-standalone.html"
-            className="ls-btn ls-btn-outline ls-btn-sm"
-            style={{ textDecoration: 'none' }}
-            onClick={() => onNotify(t(language, 'toastDownloaded'))}
-          >
-            <Download size={15} />
-            <span>HTML</span>
-          </a>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className="ls-btn ls-btn-blue ls-btn-sm"
+              onClick={() => setShowExportModal(true)}
+            >
+              <ExternalLink size={14} />
+              <span>{language === 'bn' ? 'কোড প্রিভিউ' : 'Preview Code'}</span>
+            </button>
+            <a
+              href="/likeme-appsgeyser.html"
+              download="likeme-appsgeyser.html"
+              className="ls-btn ls-btn-outline ls-btn-sm"
+              style={{ textDecoration: 'none' }}
+              onClick={() => onNotify(t(language, 'toastDownloaded'))}
+            >
+              <Download size={14} />
+              <span>HTML</span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -545,6 +566,14 @@ export function SettingsView({
             </div>
           </div>
         </div>
+      )}
+
+      {showExportModal && (
+        <AppsGeyserExportModal
+          language={language}
+          onClose={() => setShowExportModal(false)}
+          onNotify={onNotify}
+        />
       )}
     </div>
   );

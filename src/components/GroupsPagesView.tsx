@@ -16,7 +16,7 @@ import {
   Send,
   ThumbsUp,
   Trash2,
-  UsersRound,
+  GroupsPagesIcon,
   VerifiedCheck,
   X,
 } from './Icons';
@@ -129,7 +129,7 @@ export function GroupsPagesView({
             <ArrowLeft size={18} />
           </button>
           <div className="ls-community-banner-badge">
-            {selected.kind === 'group' ? <UsersRound size={14} /> : <Flag size={14} />}
+            {selected.kind === 'group' ? <GroupsPagesIcon size={15} strokeWidth={2} /> : <Flag size={14} />}
             <span>
               {selected.kind === 'group'
                 ? t(language, 'filterGroups')
@@ -366,7 +366,7 @@ export function GroupsPagesView({
                   onClick={() => setSelectedId(c.id)}
                 >
                   <span className="ls-community-kind-tag">
-                    {c.kind === 'group' ? <UsersRound size={12} /> : <Flag size={12} />}
+                    {c.kind === 'group' ? <GroupsPagesIcon size={13} strokeWidth={2} /> : <Flag size={12} />}
                     <span>
                       {c.kind === 'group'
                         ? t(language, 'filterGroups')

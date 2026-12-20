@@ -330,10 +330,10 @@ export function FriendsView({
               return (
                 <article key={user.id} className="ls-friend-card">
                   {renderPersonHeader(user)}
-                  <div className="ls-grid-2">
+                  <div className="ls-tri-action-row">
                     <button
                       type="button"
-                      className="ls-btn ls-btn-blue ls-btn-sm"
+                      className="ls-btn ls-btn-blue ls-btn-sm ls-tri-btn"
                       onClick={() => onSendRequest(user.id)}
                     >
                       <UserPlus size={14} />
@@ -341,22 +341,22 @@ export function FriendsView({
                     </button>
                     <button
                       type="button"
-                      className={`ls-btn ls-btn-sm ${following ? 'ls-btn-light' : 'ls-btn-outline'}`}
+                      className={`ls-btn ls-btn-sm ls-tri-btn ${following ? 'ls-btn-light' : 'ls-btn-outline'}`}
                       onClick={() => onToggleFollow(user.id)}
                     >
                       <span>{following ? t(language, 'followingBtn') : t(language, 'followBtn')}</span>
                     </button>
-                  </div>
-                  <div className="ls-friend-card-footer">
                     <button
                       type="button"
-                      className="ls-text-link-btn"
+                      className="ls-btn ls-btn-light ls-btn-sm ls-tri-btn"
                       onClick={() => onOpenMessage(user.id)}
                     >
-                      <MessageCircle size={13} />
+                      <MessageCircle size={14} />
                       <span>{t(language, 'messageBtn')}</span>
                     </button>
-                    {!isSuperAdmin(user) && (
+                  </div>
+                  {!isSuperAdmin(user) && (
+                    <div className="ls-friend-card-footer" style={{ justifyContent: 'flex-end' }}>
                       <button
                         type="button"
                         className="ls-text-link-btn danger"
@@ -365,8 +365,8 @@ export function FriendsView({
                         <Ban size={13} />
                         <span>{t(language, 'blockBtn')}</span>
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </article>
               );
             })

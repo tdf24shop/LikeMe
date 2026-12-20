@@ -14,7 +14,7 @@ import {
   ThumbsUp,
   Trash2,
   UserPlus,
-  UsersRound,
+  GroupsPagesIcon,
   VerifiedCheck,
 } from './Icons';
 
@@ -84,7 +84,7 @@ export function NotificationsView({
         return <Sparkles size={13} />;
       case 'group_post':
       case 'group_join':
-        return <UsersRound size={13} />;
+        return <GroupsPagesIcon size={14} strokeWidth={2} />;
       default:
         return <Bell size={13} />;
     }

@@ -470,7 +470,52 @@ export function deletePostById(data: AppData, postId: string, actor: User): AppD
   return {
     ...data,
     posts: data.posts.filter((p) => p.id !== postId),
+    users: data.users.map((u) =>
+      u.savedPostIds?.includes(postId)
+        ? { ...u, savedPostIds: u.savedPostIds.filter((id) => id !== postId) }
+        : u,
+    ),
   };
+}
+
+// ---------- Bookmarks / Saved Posts Pure Logic ----------
+export function isPostSaved(user: User, postId: string): boolean {
+  return Array.isArray(user.savedPostIds) && user.savedPostIds.includes(postId);
+}
+
+export function toggleSavePost(data: AppData, userId: string, postId: string): AppData {
+  if (!data.posts.some((p) => p.id === postId)) return data;
+  return {
+    ...data,
+    users: data.users.map((u) => {
+      if (u.id !== userId) return u;
+      const current = Array.isArray(u.savedPostIds) ? u.savedPostIds : [];
+      const exists = current.includes(postId);
+      return {
+        ...u,
+        savedPostIds: exists ? current.filter((id) => id !== postId) : [postId, ...current],
+      };
+    }),
+  };
+}
+
+export function clearSavedPosts(data: AppData, userId: string): AppData {
+  return {
+    ...data,
+    users: data.users.map((u) => (u.id === userId ? { ...u, savedPostIds: [] } : u)),
+  };
+}
+
+export function getSavedPosts(data: AppData, user: User): Post[] {
+  const savedIds = Array.isArray(user.savedPostIds) ? user.savedPostIds : [];
+  if (savedIds.length === 0) return [];
+  const postMap = new Map(data.posts.map((p) => [p.id, p]));
+  const result: Post[] = [];
+  for (const id of savedIds) {
+    const post = postMap.get(id);
+    if (post) result.push(post);
+  }
+  return result;
 }
 
 // ---------- Stories Pure Logic ----------

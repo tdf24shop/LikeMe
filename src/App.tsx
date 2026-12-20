@@ -10,6 +10,7 @@ import { GroupsPagesView } from './components/GroupsPagesView';
 import { HeaderNav } from './components/HeaderNav';
 import {
   Bell,
+  Bookmark,
   Home,
   MapPin,
   MessageCircle,
@@ -19,15 +20,16 @@ import {
   UserIcon,
   UserPlus,
   Users,
-  UsersRound,
   VerifiedCheck,
   X,
+  GroupsPagesIcon,
 } from './components/Icons';
 import { LocationMapView } from './components/LocationMapView';
 import { MessengerView } from './components/MessengerView';
 import { NotificationsView } from './components/NotificationsView';
 import { ProfileView } from './components/ProfileView';
 import type { ProfileUpdatePatch } from './components/ProfileEditModal';
+import { SavedView } from './components/SavedView';
 import { SettingsView } from './components/SettingsView';
 import type {
   AppData,
@@ -53,6 +55,7 @@ import {
   changeUserPassword,
   claimUserPassword,
   clearAllNotificationsForUser,
+  clearSavedPosts,
   createCommunity,
   deleteCommunityById,
   deleteCommunityPostById,
@@ -63,10 +66,12 @@ import {
   formatRelativeTime,
   getFriendsIds,
   getFriendshipState,
+  getSavedPosts,
   getUnreadNotificationsCount,
   getUserPreferences,
   incrementPostShare,
   isFollowingUser,
+  isPostSaved,
   isSuperAdmin,
   isUserBlocked,
   loadAppData,
@@ -95,6 +100,7 @@ import {
   toggleCommunityPostLike,
   toggleFollowUser,
   togglePostLike,
+  toggleSavePost,
   toggleUserBanned,
   toggleUserVerified,
   updateUserPreferences,
@@ -298,6 +304,19 @@ export default function App() {
       setActiveTab('feed');
     }
     notify(t(lang, 'toastPostPublished'));
+  }
+
+  function handleToggleSavePost(postId: string) {
+    if (!currentUser) return;
+    const wasSaved = isPostSaved(currentUser, postId);
+    setData((prev) => toggleSavePost(prev, currentUser.id, postId));
+    notify(t(lang, wasSaved ? 'toastUnsaved' : 'toastSaved'));
+  }
+
+  function handleClearSavedPosts() {
+    if (!currentUser) return;
+    setData((prev) => clearSavedPosts(prev, currentUser.id));
+    notify(t(lang, 'toastSavedCleared'));
   }
 
   function handleLike(postId: string) {
@@ -839,6 +858,7 @@ export default function App() {
   const myPostsCount = currentUser
     ? data.posts.filter((p) => p.authorId === currentUser.id).length
     : 0;
+  const savedPostsCount = currentUser ? getSavedPosts(data, currentUser).length : 0;
 
   const recentNotifications = currentUser
     ? data.notifications
@@ -903,6 +923,10 @@ export default function App() {
         unreadCount={unreadCount}
         unreadNotificationsCount={unreadNotificationsCount}
         pendingFriendsCount={pendingFriendsCount}
+        myPostsCount={myPostsCount}
+        myFriendsCount={myFriendsCount}
+        storiesCount={data.stories.length}
+        savedPostsCount={savedPostsCount}
         language={lang}
         onToggleLanguage={() => handleChangeLanguage(lang === 'bn' ? 'en' : 'bn')}
       />
@@ -1020,8 +1044,19 @@ export default function App() {
               className={`ls-rail-link ${activeTab === 'groups' ? 'active' : ''}`}
               onClick={() => setActiveTab('groups')}
             >
-              <UsersRound size={18} />
+              <GroupsPagesIcon size={19} strokeWidth={activeTab === 'groups' ? 2.2 : 1.95} active={activeTab === 'groups'} />
               <span>{t(lang, 'tabGroups')}</span>
+            </button>
+            <button
+              type="button"
+              className={`ls-rail-link ${activeTab === 'saved' ? 'active' : ''}`}
+              onClick={() => setActiveTab('saved')}
+            >
+              <Bookmark size={18} fill={activeTab === 'saved' ? 'currentColor' : 'none'} />
+              <span>{t(lang, 'tabSaved')}</span>
+              {savedPostsCount > 0 && (
+                <span className="ls-rail-count tabular">{savedPostsCount}</span>
+              )}
             </button>
             <button
               type="button"
@@ -1078,6 +1113,7 @@ export default function App() {
               onLike={handleLike}
               onComment={handleComment}
               onShare={handleShare}
+              onToggleSave={handleToggleSavePost}
               onDelete={handleDeletePost}
               onCreateStory={handleCreateStory}
               onMarkStoryViewed={handleMarkStoryViewed}
@@ -1085,6 +1121,22 @@ export default function App() {
               onReplyStory={handleReplyStory}
               onDeleteStory={handleDeleteStory}
               onNotify={notify}
+            />
+          )}
+
+          {activeTab === 'saved' && (
+            <SavedView
+              currentUser={currentUser}
+              users={data.users}
+              posts={data.posts}
+              language={lang}
+              onLike={handleLike}
+              onComment={handleComment}
+              onShare={handleShare}
+              onToggleSave={handleToggleSavePost}
+              onClearAllSaved={handleClearSavedPosts}
+              onBrowseFeed={() => setActiveTab('feed')}
+              onViewProfile={handleViewProfile}
             />
           )}
 
@@ -1186,9 +1238,6 @@ export default function App() {
                 friendRequests={data.friendRequests}
                 friendsCount={targetFriendsCount}
                 unreadNotificationsCount={unreadNotificationsCount}
-                unreadMessagesCount={unreadCount}
-                communitiesCount={data.communities.length}
-                storiesCount={data.stories.length}
                 language={lang}
                 nowMs={nowMs}
                 onUpdateProfile={handleUpdateProfile}
@@ -1197,6 +1246,7 @@ export default function App() {
                 onLikePost={handleLike}
                 onCommentPost={handleComment}
                 onSharePost={handleShare}
+                onToggleSavePost={handleToggleSavePost}
                 onDeletePost={handleDeletePost}
                 onSendFriendRequest={handleSendFriendRequest}
                 onAcceptFriend={handleAcceptFriend}
@@ -1402,7 +1452,7 @@ export default function App() {
                       color: '#fff',
                     }}
                   >
-                    <UsersRound size={15} />
+                    <GroupsPagesIcon size={16} strokeWidth={2} />
                   </span>
                   <div style={{ minWidth: 0, textAlign: 'left' }}>
                     <div className="ls-truncate" style={{ fontSize: 13, fontWeight: 700, color: 'var(--ls-ink)' }}>

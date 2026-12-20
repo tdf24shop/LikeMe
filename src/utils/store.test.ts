@@ -9,6 +9,7 @@ import {
   attemptLogin,
   changeUserPassword,
   claimUserPassword,
+  clearSavedPosts,
   computeAdminStats,
   createCommunity,
   createSeedData,
@@ -24,10 +25,12 @@ import {
   getConversationMessages,
   getFriendsIds,
   getFriendshipState,
+  getSavedPosts,
   getUnreadNotificationsCount,
   getUserPreferences,
   incrementPostShare,
   isAdmin,
+  isPostSaved,
   isSuperAdmin,
   isValidSafeAudioUrl,
   isValidSafeUrl,
@@ -43,6 +46,7 @@ import {
   sendChatMessage,
   sendFriendRequest,
   sendLocationMessage,
+  toggleSavePost,
   sendPhotoMessage,
   sendVoiceMessage,
   toggleCommunityMembership,
@@ -403,4 +407,46 @@ test('LikeMe.Com profile completeness, live time, mutual friends, follow/block, 
   assert.equal(isValidSafeAudioUrl('data:audio/webm;codecs=opus;base64,GkXf'), true);
   assert.equal(isValidSafeAudioUrl('data:text/html;base64,AAAA'), false);
 });
+
+test('bookmarks support saving, unsaving, ordering, clearing, and cleanup on post delete', () => {
+  let data = createSeedData();
+  const zilani = data.users.find((u) => u.id === 'u_zilani')!;
+  const initialPostId = data.posts[0].id;
+
+  data = addPost(data, zilani.id, 'Second post to save');
+  const secondPostId = data.posts[0].id;
+
+  assert.equal(isPostSaved(zilani, initialPostId), false);
+  data = toggleSavePost(data, zilani.id, initialPostId);
+  data = toggleSavePost(data, zilani.id, secondPostId);
+
+  let updatedUser = data.users.find((u) => u.id === zilani.id)!;
+  assert.equal(isPostSaved(updatedUser, initialPostId), true);
+  assert.equal(isPostSaved(updatedUser, secondPostId), true);
+  // Most recently saved comes first
+  assert.deepEqual(
+    getSavedPosts(data, updatedUser).map((p) => p.id),
+    [secondPostId, initialPostId],
+  );
+
+  // Deleting a saved post cleans it from savedPostIds
+  data = deletePostById(data, secondPostId, updatedUser);
+  updatedUser = data.users.find((u) => u.id === zilani.id)!;
+  assert.equal(isPostSaved(updatedUser, secondPostId), false);
+  assert.deepEqual(
+    getSavedPosts(data, updatedUser).map((p) => p.id),
+    [initialPostId],
+  );
+
+  // Toggling again removes it; clearSavedPosts empties all
+  data = toggleSavePost(data, zilani.id, initialPostId);
+  updatedUser = data.users.find((u) => u.id === zilani.id)!;
+  assert.equal(getSavedPosts(data, updatedUser).length, 0);
+
+  data = toggleSavePost(data, zilani.id, initialPostId);
+  data = clearSavedPosts(data, zilani.id);
+  updatedUser = data.users.find((u) => u.id === zilani.id)!;
+  assert.equal(getSavedPosts(data, updatedUser).length, 0);
+});
+
 

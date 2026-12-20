@@ -8,6 +8,7 @@ import {
   getMutualFriendsCount,
   getProfileCompleteness,
   isFollowingUser,
+  isPostSaved,
   isSuperAdmin,
   isUserBlocked,
   isValidSafeUrl,
@@ -18,6 +19,7 @@ import {
   Award,
   Ban,
   Bell,
+  Bookmark,
   Briefcase,
   Calendar,
   Camera,
@@ -38,11 +40,8 @@ import {
   MessageCircle,
   MessageSquare,
   Pencil,
-  Plus,
   Send,
-  Settings,
   Share2,
-  Shield,
   SlidersHorizontal,
   Sparkles,
   ThumbsUp,
@@ -50,7 +49,6 @@ import {
   UserCheck,
   UserMinus,
   UserPlus,
-  UsersRound,
   VerifiedCheck,
 } from './Icons';
 import { FloatingEmojiLayer, useFloatingEmojis } from './FloatingEmojiLayer';
@@ -65,9 +63,6 @@ interface ProfileViewProps {
   friendRequests: FriendRequest[];
   friendsCount: number;
   unreadNotificationsCount?: number;
-  unreadMessagesCount?: number;
-  communitiesCount?: number;
-  storiesCount?: number;
   language: Language;
   nowMs?: number;
   onUpdateProfile: (patch: ProfileUpdatePatch) => void;
@@ -76,6 +71,7 @@ interface ProfileViewProps {
   onLikePost: (postId: string) => void;
   onCommentPost: (postId: string, text: string) => void;
   onSharePost: (postId: string) => void;
+  onToggleSavePost: (postId: string) => void;
   onDeletePost: (postId: string) => void;
   onSendFriendRequest: (userId: string) => void;
   onAcceptFriend: (userId: string) => void;
@@ -114,9 +110,6 @@ export function ProfileView({
   friendRequests,
   friendsCount,
   unreadNotificationsCount = 0,
-  unreadMessagesCount = 0,
-  communitiesCount = 0,
-  storiesCount = 0,
   language,
   nowMs,
   onUpdateProfile,
@@ -125,6 +118,7 @@ export function ProfileView({
   onLikePost,
   onCommentPost,
   onSharePost,
+  onToggleSavePost,
   onDeletePost,
   onSendFriendRequest,
   onAcceptFriend,
@@ -381,12 +375,7 @@ export function ProfileView({
                     aria-label={t(language, 'menuTitle')}
                     title={t(language, 'menuTitle')}
                     onClick={() => {
-                      const el = document.getElementById('profile-quick-table');
-                      if (el) {
-                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                      } else if (onNavigateTab) {
-                        onNavigateTab('settings');
-                      }
+                      window.dispatchEvent(new Event('likeme-open-menu'));
                     }}
                   >
                     <Menu size={17} />
@@ -412,11 +401,11 @@ export function ProfileView({
                   </button>
                 </>
               ) : (
-                <>
+                <div className="ls-tri-action-row">
                   {friendship === 'none' && !blocked && (
                     <button
                       type="button"
-                      className="ls-btn ls-btn-blue ls-btn-sm"
+                      className="ls-btn ls-btn-blue ls-btn-sm ls-tri-btn"
                       onClick={() => onSendFriendRequest(profileUser.id)}
                     >
                       <UserPlus size={14} />
@@ -426,7 +415,7 @@ export function ProfileView({
                   {friendship === 'incoming' && (
                     <button
                       type="button"
-                      className="ls-btn ls-btn-blue ls-btn-sm"
+                      className="ls-btn ls-btn-blue ls-btn-sm ls-tri-btn"
                       onClick={() => onAcceptFriend(profileUser.id)}
                     >
                       <UserCheck size={14} />
@@ -436,7 +425,7 @@ export function ProfileView({
                   {friendship === 'outgoing' && (
                     <button
                       type="button"
-                      className="ls-btn ls-btn-light ls-btn-sm"
+                      className="ls-btn ls-btn-light ls-btn-sm ls-tri-btn"
                       onClick={() => onRemoveFriend(profileUser.id)}
                     >
                       <UserMinus size={14} />
@@ -446,7 +435,7 @@ export function ProfileView({
                   {friendship === 'friends' && (
                     <button
                       type="button"
-                      className="ls-btn ls-btn-light ls-btn-sm"
+                      className="ls-btn ls-btn-light ls-btn-sm ls-tri-btn"
                       onClick={() => onRemoveFriend(profileUser.id)}
                     >
                       <UserMinus size={14} />
@@ -457,14 +446,14 @@ export function ProfileView({
                     <>
                       <button
                         type="button"
-                        className={`ls-btn ls-btn-sm ${following ? 'ls-btn-light' : 'ls-btn-outline'}`}
+                        className={`ls-btn ls-btn-sm ls-tri-btn ${following ? 'ls-btn-light' : 'ls-btn-outline'}`}
                         onClick={() => onToggleFollow(profileUser.id)}
                       >
                         <span>{following ? t(language, 'followingBtn') : t(language, 'followBtn')}</span>
                       </button>
                       <button
                         type="button"
-                        className="ls-btn ls-btn-light ls-btn-sm"
+                        className="ls-btn ls-btn-light ls-btn-sm ls-tri-btn"
                         onClick={() => onOpenMessage(profileUser.id)}
                       >
                         <MessageCircle size={14} />
@@ -475,14 +464,16 @@ export function ProfileView({
                   {!isSuperAdmin(profileUser) && (
                     <button
                       type="button"
-                      className="ls-btn ls-btn-outline ls-btn-sm"
+                      className={`ls-icon-circle ${blocked ? 'ls-btn-light' : ''}`}
+                      style={{ width: 34, height: 34, flexShrink: 0 }}
+                      aria-label={blocked ? t(language, 'unblockBtn') : t(language, 'blockBtn')}
+                      title={blocked ? t(language, 'unblockBtn') : t(language, 'blockBtn')}
                       onClick={() => onToggleBlock(profileUser.id)}
                     >
-                      <Ban size={14} />
-                      <span>{blocked ? t(language, 'unblockBtn') : t(language, 'blockBtn')}</span>
+                      <Ban size={15} />
                     </button>
                   )}
-                </>
+                </div>
               )}
             </div>
           </div>
@@ -591,258 +582,6 @@ export function ProfileView({
           </div>
         </div>
       </section>
-
-      {/* ==================== PROFILE QUICK ACTIONS & MENU TABLE ==================== */}
-      {!isPublicMode && onNavigateTab && (
-        <section
-          id="profile-quick-table"
-          className="ls-card ls-profile-table-card"
-          aria-label={t(language, 'profileQuickTableTitle')}
-        >
-          <div className="ls-about-head" style={{ padding: '12px 14px 8px' }}>
-            <div className="ls-about-title-wrap">
-              <Menu size={17} color="#1877F2" />
-              <h3>{t(language, 'profileQuickTableTitle')}</h3>
-            </div>
-            <span className="ls-completeness-pct tabular">{completeness.percent}%</span>
-          </div>
-          <div className="ls-table-scroll">
-            <table className="ls-profile-table">
-              <thead>
-                <tr>
-                  <th>{t(language, 'tableColFeature')}</th>
-                  <th>{t(language, 'tableColStatus')}</th>
-                  <th style={{ textAlign: 'right' }}>{t(language, 'tableColAction')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <span className="ls-tbl-feature">
-                      <span className="ls-plus-icon-box amber" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                        <Bell size={15} />
-                      </span>
-                      <span>{t(language, 'tabNotifications')}</span>
-                    </span>
-                  </td>
-                  <td>
-                    {unreadNotificationsCount > 0 ? (
-                      <span className="ls-tbl-badge red tabular">
-                        {unreadNotificationsCount} {t(language, 'unreadLabel')}
-                      </span>
-                    ) : (
-                      <span className="ls-tbl-badge green">{t(language, 'allCaughtUp')}</span>
-                    )}
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="ls-btn ls-btn-light ls-btn-sm"
-                      onClick={() => onNavigateTab('notifications')}
-                    >
-                      {t(language, 'openBtn')}
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <span className="ls-tbl-feature">
-                      <span className="ls-plus-icon-box blue" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                        <Plus size={15} />
-                      </span>
-                      <span>{t(language, 'postModalTitle')}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <span className="ls-tbl-badge muted tabular">
-                      {profilePosts.length} {t(language, 'postsLabel')}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="ls-btn ls-btn-blue ls-btn-sm"
-                      onClick={onOpenCreatePost}
-                    >
-                      {t(language, 'openBtn')}
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <span className="ls-tbl-feature">
-                      <span className="ls-plus-icon-box blue" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                        <Home size={15} />
-                      </span>
-                      <span>{t(language, 'storiesTitle')} & {t(language, 'tabFeed')}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <span className="ls-tbl-badge muted tabular">
-                      {storiesCount} {t(language, 'storiesTitle')}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="ls-btn ls-btn-light ls-btn-sm"
-                      onClick={() => onNavigateTab('feed')}
-                    >
-                      {t(language, 'openBtn')}
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <span className="ls-tbl-feature">
-                      <span className="ls-plus-icon-box green" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                        <UserPlus size={15} />
-                      </span>
-                      <span>{t(language, 'tabFriends')}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <span className="ls-tbl-badge muted tabular">
-                      {friendsCount} {t(language, 'friendsLabel')}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="ls-btn ls-btn-light ls-btn-sm"
-                      onClick={() => onNavigateTab('friends')}
-                    >
-                      {t(language, 'openBtn')}
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <span className="ls-tbl-feature">
-                      <span className="ls-plus-icon-box blue" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                        <MessageCircle size={15} />
-                      </span>
-                      <span>{t(language, 'tabMessenger')}</span>
-                    </span>
-                  </td>
-                  <td>
-                    {unreadMessagesCount > 0 ? (
-                      <span className="ls-tbl-badge red tabular">
-                        {unreadMessagesCount} {t(language, 'unreadLabel')}
-                      </span>
-                    ) : (
-                      <span className="ls-tbl-badge green">{t(language, 'allCaughtUp')}</span>
-                    )}
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="ls-btn ls-btn-light ls-btn-sm"
-                      onClick={() => onNavigateTab('messenger')}
-                    >
-                      {t(language, 'openBtn')}
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <span className="ls-tbl-feature">
-                      <span className="ls-plus-icon-box green" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                        <UsersRound size={15} />
-                      </span>
-                      <span>{t(language, 'tabGroups')}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <span className="ls-tbl-badge muted tabular">
-                      {communitiesCount > 0 ? `${communitiesCount} ${t(language, 'tabGroups')}` : t(language, 'plusGroupsDesc')}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="ls-btn ls-btn-light ls-btn-sm"
-                      onClick={() => onNavigateTab('groups')}
-                    >
-                      {t(language, 'openBtn')}
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <span className="ls-tbl-feature">
-                      <span className="ls-plus-icon-box teal" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                        <MapPin size={15} />
-                      </span>
-                      <span>{t(language, 'tabMap')}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <span className="ls-tbl-badge muted">{profileUser.location}</span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="ls-btn ls-btn-light ls-btn-sm"
-                      onClick={() => onNavigateTab('map')}
-                    >
-                      {t(language, 'openBtn')}
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <span className="ls-tbl-feature">
-                      <span className="ls-plus-icon-box slate" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                        <Settings size={15} />
-                      </span>
-                      <span>{t(language, 'tabSettings')}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <span className="ls-tbl-badge green">
-                      {profileUser.profileLocked ? t(language, 'lockedNotice') : 'Public'}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="ls-btn ls-btn-light ls-btn-sm"
-                      onClick={() => onNavigateTab('settings')}
-                    >
-                      {t(language, 'openBtn')}
-                    </button>
-                  </td>
-                </tr>
-                {canDeleteAny && (
-                  <tr>
-                    <td>
-                      <span className="ls-tbl-feature">
-                        <span className="ls-plus-icon-box red" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                          <Shield size={15} />
-                        </span>
-                        <span>{t(language, 'adminBadgeBtn')}</span>
-                      </span>
-                    </td>
-                    <td>
-                      <span className="ls-tbl-badge red">Super Admin</span>
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      <button
-                        type="button"
-                        className="ls-btn ls-btn-red ls-btn-sm"
-                        onClick={() => onNavigateTab('admin')}
-                      >
-                        {t(language, 'openBtn')}
-                      </button>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
 
       {/* ==================== ABOUT TAB (UPGRADED) ==================== */}
       {subTab === 'about' && (
@@ -1270,7 +1009,7 @@ export function ProfileView({
                         </span>
                       </div>
 
-                      <div className="ls-post-actions">
+                      <div className="ls-post-actions ls-post-actions-4">
                         <button
                           type="button"
                           className={`ls-action-btn ${isLiked ? 'liked' : ''} ${poppedPostId === post.id ? 'ls-pop-bounce' : ''}`}
@@ -1298,6 +1037,23 @@ export function ProfileView({
                         >
                           <Share2 size={16} />
                           <span>{t(language, 'share')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`ls-action-btn ${isPostSaved(currentUser, post.id) ? 'saved' : ''}`}
+                          aria-pressed={isPostSaved(currentUser, post.id)}
+                          onClick={() => onToggleSavePost(post.id)}
+                        >
+                          <Bookmark
+                            size={16}
+                            strokeWidth={isPostSaved(currentUser, post.id) ? 2.3 : 2}
+                            fill={isPostSaved(currentUser, post.id) ? 'currentColor' : 'none'}
+                          />
+                          <span>
+                            {isPostSaved(currentUser, post.id)
+                              ? t(language, 'savedPostBtn')
+                              : t(language, 'savePostBtn')}
+                          </span>
                         </button>
                       </div>
 

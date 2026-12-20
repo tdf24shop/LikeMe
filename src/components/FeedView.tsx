@@ -1,9 +1,10 @@
 import { useState, type FormEvent, type MouseEvent } from 'react';
 import type { Language, Post, Story, User } from '../types/litesms';
 import { t } from '../utils/i18n';
-import { canDeletePost, filterPosts, formatRelativeTime } from '../utils/store';
+import { canDeletePost, filterPosts, formatRelativeTime, isPostSaved } from '../utils/store';
 import { Avatar } from './Avatar';
 import {
+  Bookmark,
   ImageIcon,
   MessageSquare,
   Search,
@@ -27,6 +28,7 @@ interface FeedViewProps {
   onLike: (postId: string) => void;
   onComment: (postId: string, text: string) => void;
   onShare: (postId: string) => void;
+  onToggleSave: (postId: string) => void;
   onDelete: (postId: string) => void;
   onCreateStory: (text: string, imageUrl?: string, bgGradient?: string) => void;
   onMarkStoryViewed: (storyId: string) => void;
@@ -46,6 +48,7 @@ export function FeedView({
   onLike,
   onComment,
   onShare,
+  onToggleSave,
   onDelete,
   onCreateStory,
   onMarkStoryViewed,
@@ -151,6 +154,7 @@ export function FeedView({
         visiblePosts.map((post) => {
           const author = userMap.get(post.authorId) || currentUser;
           const isLiked = post.likedBy.includes(currentUser.id);
+          const isSaved = isPostSaved(currentUser, post.id);
           const commentsOpen = Boolean(openComments[post.id]);
           const allowDelete = canDeletePost(currentUser, post);
 
@@ -220,7 +224,7 @@ export function FeedView({
                 </span>
               </div>
 
-              <div className="ls-post-actions">
+              <div className="ls-post-actions ls-post-actions-4">
                 <button
                   type="button"
                   className={`ls-action-btn ${isLiked ? 'liked' : ''} ${poppedPostId === post.id ? 'ls-pop-bounce' : ''}`}
@@ -250,6 +254,20 @@ export function FeedView({
                 >
                   <Share2 size={16} />
                   <span>{t(language, 'share')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`ls-action-btn ${isSaved ? 'saved' : ''}`}
+                  aria-pressed={isSaved}
+                  onClick={() => onToggleSave(post.id)}
+                >
+                  <Bookmark
+                    size={16}
+                    strokeWidth={isSaved ? 2.3 : 2}
+                    fill={isSaved ? 'currentColor' : 'none'}
+                  />
+                  <span>{isSaved ? t(language, 'savedPostBtn') : t(language, 'savePostBtn')}</span>
                 </button>
               </div>
 

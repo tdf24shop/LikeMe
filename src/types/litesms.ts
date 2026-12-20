@@ -16,6 +16,7 @@ export type TabId =
   | 'feed'
   | 'friends'
   | 'groups'
+  | 'saved'
   | 'notifications'
   | 'messenger'
   | 'map'
@@ -178,6 +179,7 @@ export interface User {
   professionalMode: boolean;
   blockedUserIds?: string[];
   followingUserIds?: string[];
+  savedPostIds?: string[];
   preferences?: UserPreferences;
 }
 
