@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LikeMe.Com — দ্রুত, হালকা ও নিরাপদ সামাজিক নেটওয়ার্ক</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root {
+      --blue: #1877F2;
+      --blue-dark: #1463C9;
+      --bg: #F0F2F5;
+      --card: #FFFFFF;
+      --green: #42B72A;
+      --green-dark: #36A420;
+      --red: #E41E3F;
+      --ink: #1C1E21;
+      --muted: #65676B;
+      --border: #DADDE1;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      position: relative;
+      padding-bottom: 24px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ls-badge {
+      width: 32px; height: 32px; border-radius: 8px; background: var(--blue);
+      color: #fff; font-size: 14px; font-weight: 700; display: inline-flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: #E4E6EB; color: var(--ink); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .admin-btn {
+      background: var(--red); color: #fff; border: none; border-radius: 6px;
+      padding: 6px 10px; font-family: inherit; font-weight: 600; font-size: 12px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid #EBEDF0; background: var(--card);
+    }
+    .tabs.has-admin { grid-template-columns: repeat(5, 1fr); }
+    .tab-btn {
+      border: none; background: transparent; padding: 8px 4px;
+      cursor: pointer; color: var(--muted); font-family: inherit;
+      font-size: 11px; font-weight: 600; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); margin: 10px; padding: 12px;
+    }
+    .btn {
+      border: none; border-radius: 6px; padding: 10px 14px;
+      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-blue { background: var(--blue); color: #fff; width: 100%; }
+    .btn-blue:hover { background: var(--blue-dark); }
+    .btn-green { background: var(--green); color: #fff; width: 100%; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-light { background: #E4E6EB; color: var(--ink); }
+    .btn-red { background: var(--red); color: #fff; }
+    .input, .textarea, .select {
+      width: 100%; border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px 12px; font-family: inherit; font-size: 14px;
+      color: var(--ink); background: #fff; outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--blue); }
+    .field { margin-bottom: 10px; }
+    .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px; flex-shrink: 0;
+    }
+    .verified { color: var(--blue); font-size: 13px; margin-left: 4px; }
+    .post-text { font-size: 15px; line-height: 1.5; margin: 10px 0; white-space: pre-wrap; word-break: break-word; }
+    .post-img { width: 100%; border-radius: 8px; max-height: 320px; object-fit: cover; margin-bottom: 8px; }
+    .post-actions { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #EBEDF0; padding-top: 6px; gap: 4px; }
+    .action-btn {
+      border: none; background: transparent; padding: 8px 4px; border-radius: 6px;
+      cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted);
+    }
+    .action-btn:hover { background: #F2F3F5; }
+    .action-btn.liked { color: var(--blue); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-box { background: #F7F8FA; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .stat-num { font-size: 22px; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .auth-wrap { padding: 36px 16px; display: flex; flex-direction: column; align-items: center; }
+    .auth-logo { font-size: 36px; font-weight: 700; color: var(--blue); }
+    .auth-tag { font-size: 15px; color: var(--muted); text-align: center; margin: 4px 0 20px; }
+    .error-msg { color: #B91C1C; background: #FEE2E2; border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal {
+      width: 100%; max-width: 440px; background: #fff; border-radius: 12px;
+      padding: 16px; max-height: 90vh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #1C1E21; color: #fff; padding: 10px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; z-index: 80;
+    }
+    .bubble { padding: 8px 12px; border-radius: 14px; max-width: 78%; font-size: 14px; margin-bottom: 8px; }
+    .bubble.me { background: var(--blue); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
+    .bubble.them { background: #E4E6EB; color: var(--ink); border-bottom-left-radius: 4px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .divider { height: 1px; background: #EBEDF0; margin: 10px 0; }
+    .user-row { border-bottom: 1px solid #EBEDF0; padding: 10px 0; }
+    .user-row:last-child { border-bottom: none; }
+    .cover {
+      height: 130px; border-radius: 8px;
+      background: linear-gradient(135deg, #0D47A1 0%, #1877F2 60%, #42A5F5 100%);
+    }
+    .profile-avatar {
+      width: 82px; height: 82px; border-radius: 50%; border: 4px solid #fff;
+      margin: -41px 0 8px 12px; font-size: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="app">
+    <div id="authView" class="auth-wrap">
+      <div style="display:inline-flex;align-items:center;gap:10px;justify-content:center;">
+        <span class="ls-badge" style="width:42px;height:42px;font-size:18px;border-radius:11px;">LM</span>
+        <span class="auth-logo">LikeMe.Com</span>
+      </div>
+      <div class="auth-tag">দ্রুত, হালকা ও নিরাপদ সামাজিক নেটওয়ার্ক</div>
+      <div class="card" style="width:100%; margin:0;">
+        <div id="loginError" class="error-msg hidden"></div>
+        <form id="loginForm">
+          <div class="field">
+            <input id="loginIdentifier" class="input" placeholder="মোবাইল নম্বর, ইমেইল বা ইউজারনেম" required />
+          </div>
+          <div class="field">
+            <input id="loginPassword" type="password" class="input" placeholder="পাসওয়ার্ড" />
+          </div>
+          <button type="submit" class="btn btn-blue">লগইন করুন</button>
+        </form>
+        <div class="divider"></div>
+        <button type="button" id="openRegisterBtn" class="btn btn-green">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+      </div>
+    </div>
+
+    <div id="mainView" class="hidden">
+      <header class="topbar">
+        <div class="topbar-row">
+          <span class="brand"><span class="ls-badge">LM</span><span>LikeMe.Com</span></span>
+          <div class="top-actions">
+            <button type="button" id="quickPostBtn" class="icon-btn" title="নতুন পোস্ট" aria-label="নতুন পোস্ট">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <button type="button" id="headerAdminBtn" class="admin-btn hidden">Admin Panel</button>
+          </div>
+        </div>
+        <nav class="tabs" id="navTabs">
+          <button class="tab-btn active" data-tab="feed"><i class="fa-solid fa-house"></i><span>হোম ফিড</span></button>
+          <button class="tab-btn" data-tab="messenger"><i class="fa-brands fa-facebook-messenger"></i><span>মেসেঞ্জার</span></button>
+          <button class="tab-btn" data-tab="profile"><i class="fa-solid fa-user"></i><span>প্রোফাইল</span></button>
+          <button class="tab-btn" data-tab="settings"><i class="fa-solid fa-gear"></i><span>সেটিংস</span></button>
+          <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin"><i class="fa-solid fa-shield-halved"></i><span>অ্যাডমিন</span></button>
+        </nav>
+      </header>
+      <main id="tabContent"></main>
+    </div>
+  </div>
+
+  <!-- Registration Modal -->
+  <div id="registerModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="between" style="margin-bottom:10px;">
+        <h3>নতুন অ্যাকাউন্ট খুলুন</h3>
+        <button type="button" class="icon-btn" id="closeRegisterBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="registerError" class="error-msg hidden"></div>
+      <form id="registerForm">
+        <div class="row field">
+          <input id="regFirst" class="input" placeholder="নামের প্রথম অংশ" required />
+          <input id="regLast" class="input" placeholder="নামের শেষ অংশ" required />
+        </div>
+        <div class="field"><input id="regContact" class="input" placeholder="মোবাইল নম্বর অথবা ইমেইল" required /></div>
+        <div class="field"><input id="regPass" type="password" class="input" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" required /></div>
+        <div class="field">
+          <label class="label">জন্ম তারিখ</label>
+          <input id="regDob" type="date" class="input" required />
+        </div>
+        <div class="field">
+          <label class="label">লিঙ্গ</label>
+          <select id="regGender" class="select">
+            <option value="male">পুরুষ</option>
+            <option value="female">নারী</option>
+            <option value="other">অন্যান্য</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-green">সাইন আপ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Claim Password Modal -->
+  <div id="claimModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;">পাসওয়ার্ড সেট করুন</h3>
+      <p class="muted" style="margin-bottom:12px;">প্রথমবার লগইনের জন্য একটি নিরাপদ পাসওয়ার্ড নির্ধারণ করুন।</p>
+      <div id="claimError" class="error-msg hidden"></div>
+      <form id="claimForm">
+        <div class="field"><input id="claimPass" type="password" class="input" placeholder="নতুন পাসওয়ার্ড" required /></div>
+        <div class="row">
+          <button type="button" class="btn btn-light" id="cancelClaimBtn" style="flex:1;">বাতিল</button>
+          <button type="submit" class="btn btn-blue" style="flex:2;">সেট ও প্রবেশ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Post Modal -->
+  <div id="postModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="between" style="margin-bottom:10px;">
+        <h3>পোস্ট তৈরি করুন</h3>
+        <button type="button" class="icon-btn" id="closePostBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="postError" class="error-msg hidden"></div>
+      <form id="postForm">
+        <div class="field"><textarea id="postText" rows="4" class="textarea" placeholder="আপনার মনে কি আছে, বিস্তারিত লিখুন..."></textarea></div>
+        <div class="field"><input id="postImg" class="input" placeholder="ছবির লিংক (ঐচ্ছিক https://...)" /></div>
+        <button type="submit" class="btn btn-blue">পোস্ট করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const state = { user: null, users: [], posts: [], activeTab: 'feed', peerId: null, claimUserId: null };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function el(tag, attrs = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'className') node.className = v;
+        else if (k === 'textContent') node.textContent = v;
+        else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+        else node.setAttribute(k, v);
+      }
+      for (const c of Array.isArray(children) ? children : [children]) {
+        if (typeof c === 'string') node.appendChild(document.createTextNode(c));
+        else if (c) node.appendChild(c);
+      }
+      return node;
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function isAdmin(u) { return Boolean(u && u.role === 'superadmin' && (u.username || '').trim().toLowerCase() === 'zilani ahamed'); }
+    function initials(name) { return (name || 'L').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase(); }
+
+    function avatarEl(name, color, extraClass = '') {
+      return el('span', { className: `avatar ${extraClass}`, style: `background:${color || '#1877F2'}`, textContent: initials(name) });
+    }
+
+    async function bootstrap() {
+      const data = await api('/api/bootstrap');
+      if (!data.authenticated) {
+        document.getElementById('authView').classList.remove('hidden');
+        document.getElementById('mainView').classList.add('hidden');
+        return;
+      }
+      state.user = data.user;
+      state.users = data.users;
+      state.posts = data.posts;
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('mainView').classList.remove('hidden');
+      const showAdmin = isAdmin(state.user);
+      document.getElementById('headerAdminBtn').classList.toggle('hidden', !showAdmin);
+      document.getElementById('adminTabBtn').classList.toggle('hidden', !showAdmin);
+      document.getElementById('navTabs').classList.toggle('has-admin', showAdmin);
+      render();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      render();
+    }
+
+    function render() {
+      const root = document.getElementById('tabContent');
+      root.innerHTML = '';
+      if (state.activeTab === 'feed') renderFeed(root);
+      else if (state.activeTab === 'messenger') renderMessenger(root);
+      else if (state.activeTab === 'profile') renderProfile(root);
+      else if (state.activeTab === 'settings') renderSettings(root);
+      else if (state.activeTab === 'admin' && isAdmin(state.user)) renderAdmin(root);
+    }
+
+    function renderFeed(root) {
+      const composer = el('div', { className: 'card row' }, [
+        avatarEl(state.user.fullName, state.user.avatarColor),
+        el('button', {
+          className: 'input',
+          style: 'text-align:left;color:#65676B;background:#F0F2F5;border-radius:20px;cursor:pointer;',
+          textContent: 'আপনার মনে কি আছে, বিস্তারিত লিখুন...',
+          onClick: () => document.getElementById('postModal').classList.remove('hidden'),
+        }),
+      ]);
+      root.appendChild(composer);
+
+      state.posts.forEach(p => {
+        const liked = p.likedBy.includes(state.user.id);
+        const headerLeft = el('div', { className: 'row' }, [
+          avatarEl(p.authorName, p.authorAvatarColor),
+          el('div', {}, [
+            el('div', { style: 'font-weight:700;font-size:14px;' }, [
+              p.authorName,
+              p.authorVerified ? el('i', { className: 'fa-solid fa-circle-check verified' }) : null,
+            ]),
+            el('div', { className: 'muted', textContent: new Date(p.createdAt).toLocaleString('bn-BD') }),
+          ]),
+        ]);
+        const canDel = isAdmin(state.user) || p.authorId === state.user.id;
+        const head = el('div', { className: 'between' }, [
+          headerLeft,
+          canDel ? el('button', {
+            className: 'btn btn-light', style: 'padding:4px 8px;font-size:12px;',
+            textContent: 'মুছুন',
+            onClick: async () => {
+              await api(`/api/posts/${p.id}`, { method: 'DELETE' });
+              showToast('পোস্ট মুছে ফেলা হয়েছে।');
+              bootstrap();
+            },
+          }) : null,
+        ]);
+
+        const card = el('article', { className: 'card' }, [
+          head,
+          el('div', { className: 'post-text', textContent: p.text }),
+          p.imageUrl ? el('img', { className: 'post-img', src: p.imageUrl, alt: 'Post image', referrerpolicy: 'no-referrer' }) : null,
+          el('div', { className: 'between muted', style: 'margin-bottom:6px;' }, [
+            el('span', { textContent: `${p.likedBy.length} লাইক` }),
+            el('span', { textContent: `${p.comments.length} কমেন্ট · ${p.sharesCount} শেয়ার` }),
+          ]),
+          el('div', { className: 'post-actions' }, [
+            el('button', {
+              className: `action-btn ${liked ? 'liked' : ''}`,
+              textContent: liked ? 'লাইক করা হয়েছে' : 'লাইক',
+              onClick: async () => {
+                const res = await api(`/api/posts/${p.id}/like`, { method: 'POST' });
+                p.likedBy = res.likedBy;
+                render();
+              },
+            }),
+            el('button', { className: 'action-btn', textContent: 'কমেন্ট', onClick: () => {
+              const box = card.querySelector('.comment-box');
+              if (box) box.classList.toggle('hidden');
+            }}),
+            el('button', {
+              className: 'action-btn', textContent: 'শেয়ার',
+              onClick: async () => {
+                const res = await api(`/api/posts/${p.id}/share`, { method: 'POST' });
+                p.sharesCount = res.sharesCount;
+                showToast('পোস্ট শেয়ার করা হয়েছে!');
+                render();
+              },
+            }),
+          ]),
+        ]);
+
+        const commentList = el('div', { className: 'comment-box hidden', style: 'margin-top:8px;border-top:1px solid #EBEDF0;padding-top:8px;' });
+        p.comments.forEach(c => {
+          commentList.appendChild(el('div', { style: 'background:#F0F2F5;border-radius:8px;padding:6px 10px;margin-bottom:6px;' }, [
+            el('strong', { style: 'font-size:12px;', textContent: c.authorName }),
+            el('div', { style: 'font-size:13px;', textContent: c.text }),
+          ]));
+        });
+        const cInput = el('input', { className: 'input', placeholder: 'একটি কমেন্ট লিখুন...' });
+        const cForm = el('form', { className: 'row', onSubmit: async (e) => {
+          e.preventDefault();
+          if (!cInput.value.trim()) return;
+          await api(`/api/posts/${p.id}/comment`, { method: 'POST', body: JSON.stringify({ text: cInput.value }) });
+          cInput.value = '';
+          bootstrap();
+        }}, [cInput, el('button', { className: 'btn btn-blue', style: 'width:auto;', textContent: 'পাঠান' })]);
+        commentList.appendChild(cForm);
+        card.appendChild(commentList);
+        root.appendChild(card);
+      });
+    }
+
+    async function renderMessenger(root) {
+      const card = el('div', { className: 'card' });
+      if (!state.peerId) {
+        card.appendChild(el('h3', { style: 'margin-bottom:10px;', textContent: 'মেসেঞ্জার ও ইনবক্স' }));
+        state.users.filter(u => u.id !== state.user.id).forEach(u => {
+          card.appendChild(el('button', {
+            className: 'row', style: 'width:100%;border:none;background:transparent;padding:10px 4px;cursor:pointer;border-bottom:1px solid #EBEDF0;text-align:left;font-family:inherit;',
+            onClick: () => { state.peerId = u.id; render(); },
+          }, [
+            avatarEl(u.fullName, u.avatarColor),
+            el('div', {}, [
+              el('div', { style: 'font-weight:700;font-size:14px;' }, [
+                u.fullName,
+                u.isVerified ? el('i', { className: 'fa-solid fa-circle-check verified' }) : null,
+              ]),
+              el('div', { className: 'muted', textContent: u.location }),
+            ]),
+          ]));
+        });
+        root.appendChild(card);
+        return;
+      }
+      const peer = state.users.find(u => u.id === state.peerId);
+      const data = await api(`/api/messages/${peer.id}`);
+      card.appendChild(el('div', { className: 'between', style: 'margin-bottom:10px;' }, [
+        el('div', { className: 'row' }, [
+          el('button', { className: 'btn btn-light', style: 'padding:6px 10px;', textContent: '←', onClick: () => { state.peerId = null; render(); } }),
+          avatarEl(peer.fullName, peer.avatarColor),
+          el('strong', { textContent: peer.fullName }),
+        ]),
+      ]));
+      const list = el('div', { style: 'min-height:220px;max-height:360px;overflow-y:auto;padding:6px 0;' });
+      data.messages.forEach(m => {
+        list.appendChild(el('div', { className: `bubble ${m.senderId === state.user.id ? 'me' : 'them'}`, textContent: m.text }));
+      });
+      if (!data.messages.length) list.appendChild(el('p', { className: 'muted', textContent: 'কথোপকথন শুরু করতে একটি বার্তা পাঠান।' }));
+      const msgIn = el('input', { className: 'input', placeholder: 'বার্তা লিখুন...' });
+      const msgForm = el('form', { className: 'row', style: 'margin-top:8px;', onSubmit: async (e) => {
+        e.preventDefault();
+        if (!msgIn.value.trim()) return;
+        await api(`/api/messages/${peer.id}`, { method: 'POST', body: JSON.stringify({ text: msgIn.value }) });
+        msgIn.value = '';
+        render();
+      }}, [msgIn, el('button', { className: 'btn btn-blue', style: 'width:auto;', textContent: 'পাঠান' })]);
+      card.append(list, msgForm);
+      root.appendChild(card);
+    }
+
+    function renderProfile(root) {
+      const u = state.user;
+      const card = el('div', { className: 'card' }, [
+        el('div', { className: 'cover' }),
+        avatarEl(u.fullName, u.avatarColor, 'profile-avatar'),
+        el('h2', { style: 'font-size:20px;' }, [u.fullName, u.isVerified ? el('i', { className: 'fa-solid fa-circle-check verified' }) : null]),
+        el('p', { style: 'margin:6px 0;font-size:14px;', textContent: u.bio }),
+        el('div', { className: 'muted', textContent: `${u.location} · যোগদান: ${u.joinedDate} · ${u.followersCount} অনুসারী` }),
+      ]);
+      const bioIn = el('textarea', { className: 'textarea', rows: '2' });
+      bioIn.value = u.bio;
+      const locIn = el('input', { className: 'input' });
+      locIn.value = u.location;
+      card.appendChild(el('div', { className: 'divider' }));
+      card.appendChild(el('form', { onSubmit: async (e) => {
+        e.preventDefault();
+        const res = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ bio: bioIn.value, location: locIn.value }) });
+        state.user = res.user;
+        showToast('প্রোফাইল তথ্য সংরক্ষণ করা হয়েছে।');
+        render();
+      }}, [
+        el('div', { className: 'field' }, [el('label', { className: 'label', textContent: 'পরিচিতি (Bio)' }), bioIn]),
+        el('div', { className: 'field' }, [el('label', { className: 'label', textContent: 'অবস্থান' }), locIn]),
+        el('button', { className: 'btn btn-blue', textContent: 'সংরক্ষণ করুন' }),
+      ]));
+      root.appendChild(card);
+    }
+
+    function renderSettings(root) {
+      const u = state.user;
+      const card = el('div', { className: 'card' }, [
+        el('h3', { style: 'margin-bottom:10px;', textContent: 'প্রোফাইল ও অ্যাকাউন্ট সেটিংস' }),
+        el('div', { className: 'between', style: 'padding:8px 0;border-bottom:1px solid #EBEDF0;' }, [
+          el('span', { textContent: 'ভেরিফায়েড স্ট্যাটাস' }),
+          el('strong', { textContent: u.isVerified ? 'ভেরিফায়েড' : 'সাধারণ' }),
+        ]),
+        el('div', { className: 'between', style: 'padding:8px 0;border-bottom:1px solid #EBEDF0;' }, [
+          el('span', { textContent: 'প্রোফাইল লক করুন' }),
+          el('input', { type: 'checkbox', ...(u.profileLocked ? { checked: 'checked' } : {}), onChange: async (e) => {
+            const res = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ profileLocked: e.target.checked }) });
+            state.user = res.user;
+          }}),
+        ]),
+        el('div', { className: 'between', style: 'padding:8px 0;border-bottom:1px solid #EBEDF0;' }, [
+          el('span', { textContent: 'প্রফেশনাল মোড' }),
+          el('input', { type: 'checkbox', ...(u.professionalMode ? { checked: 'checked' } : {}), onChange: async (e) => {
+            const res = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ professionalMode: e.target.checked }) });
+            state.user = res.user;
+          }}),
+        ]),
+        el('button', {
+          className: 'btn btn-light', style: 'width:100%;margin-top:10px;',
+          textContent: 'প্রোফাইল লিংক কপি করুন',
+          onClick: () => {
+            navigator.clipboard?.writeText(`${location.origin}/?u=${encodeURIComponent(u.username)}`);
+            showToast('প্রোফাইল লিংক কপি হয়েছে!');
+          },
+        }),
+        el('button', {
+          className: 'btn btn-red', style: 'width:100%;margin-top:8px;',
+          textContent: 'লগআউট করুন',
+          onClick: async () => {
+            await api('/api/auth/logout', { method: 'POST' });
+            bootstrap();
+          },
+        }),
+      ]);
+      root.appendChild(card);
+    }
+
+    async function renderAdmin(root) {
+      const data = await api('/api/admin/overview');
+      const card = el('div', { className: 'card' }, [
+        el('h3', { style: 'margin-bottom:10px;', textContent: 'অফিসিয়াল অ্যাডমিন কন্ট্রোল প্যানেল' }),
+        el('div', { className: 'stats-grid' }, [
+          el('div', { className: 'stat-box' }, [el('div', { className: 'stat-num', textContent: String(data.stats.totalUsers) }), el('div', { className: 'stat-label', textContent: 'মোট সদস্য' })]),
+          el('div', { className: 'stat-box' }, [el('div', { className: 'stat-num', textContent: String(data.stats.verifiedUsers) }), el('div', { className: 'stat-label', textContent: 'ভেরিফায়েড' })]),
+          el('div', { className: 'stat-box' }, [el('div', { className: 'stat-num', textContent: String(data.stats.totalPosts) }), el('div', { className: 'stat-label', textContent: 'মোট পোস্ট' })]),
+        ]),
+      ]);
+      data.users.forEach(u => {
+        const actions = el('div', { className: 'row', style: 'flex-wrap:wrap;margin-top:6px;' }, [
+          el('button', { className: 'btn btn-blue', style: 'width:auto;padding:6px 10px;font-size:12px;', textContent: u.isVerified ? 'ভেরিফাই তুলুন' : 'ভেরিফাই করুন', onClick: async () => {
+            await api(`/api/admin/users/${u.id}/toggle-verify`, { method: 'POST' });
+            bootstrap();
+          }}),
+          !isAdmin(u) ? el('button', { className: 'btn btn-red', style: 'padding:6px 10px;font-size:12px;', textContent: u.isBanned ? 'আনব্যান করুন' : 'ব্যান করুন', onClick: async () => {
+            await api(`/api/admin/users/${u.id}/toggle-ban`, { method: 'POST' });
+            bootstrap();
+          }}) : null,
+        ]);
+        card.appendChild(el('div', { className: 'user-row' }, [
+          el('div', { style: 'font-weight:700;' }, [u.fullName, u.isVerified ? el('i', { className: 'fa-solid fa-circle-check verified' }) : null]),
+          el('div', { className: 'muted', textContent: `${u.contact} · ${u.role} · ${u.isBanned ? 'Banned' : 'Active'}` }),
+          actions,
+        ]));
+      });
+      root.appendChild(card);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('loginError');
+      err.classList.add('hidden');
+      try {
+        const res = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            identifier: document.getElementById('loginIdentifier').value,
+            password: document.getElementById('loginPassword').value,
+          }),
+        });
+        if (res.needsClaim) {
+          state.claimUserId = res.userId;
+          document.getElementById('claimModal').classList.remove('hidden');
+          return;
+        }
+        bootstrap();
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('claimForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('claimError');
+      err.classList.add('hidden');
+      try {
+        await api('/api/auth/claim', {
+          method: 'POST',
+          body: JSON.stringify({ userId: state.claimUserId, password: document.getElementById('claimPass').value }),
+        });
+        document.getElementById('claimModal').classList.add('hidden');
+        bootstrap();
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('registerError');
+      err.classList.add('hidden');
+      try {
+        await api('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            firstName: document.getElementById('regFirst').value,
+            lastName: document.getElementById('regLast').value,
+            contact: document.getElementById('regContact').value,
+            password: document.getElementById('regPass').value,
+            dob: document.getElementById('regDob').value,
+            gender: document.getElementById('regGender').value,
+          }),
+        });
+        document.getElementById('registerModal').classList.add('hidden');
+        bootstrap();
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('postForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('postError');
+      err.classList.add('hidden');
+      try {
+        await api('/api/posts', {
+          method: 'POST',
+          body: JSON.stringify({
+            text: document.getElementById('postText').value,
+            imageUrl: document.getElementById('postImg').value,
+          }),
+        });
+        document.getElementById('postText').value = '';
+        document.getElementById('postImg').value = '';
+        document.getElementById('postModal').classList.add('hidden');
+        showToast('আপনার পোস্ট প্রকাশিত হয়েছে!');
+        bootstrap();
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('openRegisterBtn').onclick = () => document.getElementById('registerModal').classList.remove('hidden');
+    document.getElementById('closeRegisterBtn').onclick = () => document.getElementById('registerModal').classList.add('hidden');
+    document.getElementById('cancelClaimBtn').onclick = () => document.getElementById('claimModal').classList.add('hidden');
+    document.getElementById('quickPostBtn').onclick = () => document.getElementById('postModal').classList.remove('hidden');
+    document.getElementById('closePostBtn').onclick = () => document.getElementById('postModal').classList.add('hidden');
+    document.getElementById('headerAdminBtn').onclick = () => switchTab('admin');
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    bootstrap();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "LiteSms.Com",
+  "description": "দ্রুত, হালকা ও নিরাপদ সামাজিক নেটওয়ার্ক — Mobile-first Bengali & English social network with News Feed, Messenger, Profile, Settings, and Official Admin Control Panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

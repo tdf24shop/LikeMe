@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LikeMe.Com — Standalone Browser Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root { --blue:#1877F2; --bg:#F0F2F5; --card:#FFFFFF; --green:#42B72A; --red:#E41E3F; --ink:#1C1E21; --muted:#65676B; --border:#DADDE1; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Hind Siliguri',sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
+    .shell { max-width:980px; width:100%; margin:0 auto; min-height:100vh; background:var(--bg); padding-bottom:24px; }
+    .ls-badge { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:9px; background:var(--blue); color:#fff; font-size:15px; font-weight:700; flex-shrink:0; }
+    .topbar { position:sticky; top:0; z-index:30; background:var(--card); border-bottom:1px solid var(--border); }
+    .topbar-row { display:flex; align-items:center; justify-content:space-between; padding:8px 14px; gap:8px; }
+    .brand { font-size:22px; font-weight:700; color:var(--blue); display:inline-flex; align-items:center; gap:8px; }
+    .row { display:flex; align-items:center; gap:8px; }
+    .between { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .icon-btn { width:36px; height:36px; border-radius:50%; border:none; background:#E4E6EB; color:var(--ink); cursor:pointer; }
+    .admin-btn { background:var(--red); color:#fff; border:none; border-radius:6px; padding:6px 10px; font-family:inherit; font-weight:600; font-size:12px; cursor:pointer; }
+    .tabs { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid #EBEDF0; }
+    .tabs.has-admin { grid-template-columns:repeat(5,1fr); }
+    .tab-btn { border:none; background:transparent; padding:8px 4px; cursor:pointer; color:var(--muted); font-family:inherit; font-size:11px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; border-bottom:2px solid transparent; }
+    .tab-btn.active { color:var(--blue); border-bottom-color:var(--blue); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; margin:10px; padding:12px; }
+    .btn { border:none; border-radius:6px; padding:10px 14px; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+    .btn-blue { background:var(--blue); color:#fff; width:100%; }
+    .btn-green { background:var(--green); color:#fff; width:100%; }
+    .btn-light { background:#E4E6EB; color:var(--ink); }
+    .btn-red { background:var(--red); color:#fff; }
+    .input,.textarea,.select { width:100%; border:1px solid var(--border); border-radius:6px; padding:10px 12px; font-family:inherit; font-size:14px; color:var(--ink); background:#fff; }
+    .avatar { width:40px; height:40px; border-radius:50%; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+    .verified { color:var(--blue); font-size:13px; margin-left:4px; }
+    .post-actions { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid #EBEDF0; padding-top:6px; }
+    .action-btn { border:none; background:transparent; padding:8px; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--muted); }
+    .action-btn.liked { color:var(--blue); }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+    .stat { background:#F7F8FA; border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center; }
+    .stat b { display:block; font-size:20px; color:var(--blue); }
+    .bubble { padding:8px 12px; border-radius:14px; max-width:78%; margin-bottom:6px; font-size:14px; }
+    .bubble.me { background:var(--blue); color:#fff; margin-left:auto; }
+    .bubble.them { background:#E4E6EB; color:var(--ink); }
+    .muted { color:var(--muted); font-size:12px; }
+    .hidden { display:none !important; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal { background:#fff; border-radius:12px; padding:16px; width:100%; max-width:440px; }
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1C1E21; color:#fff; padding:9px 16px; border-radius:8px; font-size:13px; z-index:80; }
+    .cover { height:120px; border-radius:8px; background:linear-gradient(135deg,#0D47A1,#1877F2,#42A5F5); }
+    .p-av { width:78px; height:78px; border:4px solid #fff; margin:-39px 0 6px 10px; font-size:26px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="auth">
+      <div style="padding:48px 16px;text-align:center;max-width:440px;margin:0 auto;">
+        <div style="display:inline-flex;align-items:center;gap:10px;justify-content:center;">
+          <span class="ls-badge" style="width:42px;height:42px;font-size:18px;">LM</span>
+          <span style="font-size:34px;font-weight:700;color:#1877F2;">LikeMe.Com</span>
+        </div>
+        <div class="muted" style="font-size:15px;margin:6px 0 22px;">দ্রুত, হালকা ও নিরাপদ সামাজিক নেটওয়ার্ক</div>
+        <div class="card" style="margin:0;text-align:left;">
+          <input id="uIn" class="input" placeholder="মোবাইল, ইমেইল বা ইউজারনেম" style="margin-bottom:8px;" />
+          <input id="pIn" type="password" class="input" placeholder="পাসওয়ার্ড" style="margin-bottom:8px;" />
+          <button class="btn btn-blue" id="loginBtn" style="margin-bottom:10px;">লগইন করুন</button>
+          <button class="btn btn-green" id="regOpenBtn">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="main" class="hidden">
+      <header class="topbar">
+        <div class="topbar-row">
+          <span class="brand"><span class="ls-badge">LM</span><span>LikeMe.Com</span></span>
+          <div class="row">
+            <button class="icon-btn" id="newPostBtn" title="নতুন পোস্ট"><i class="fa-solid fa-plus"></i></button>
+            <button class="admin-btn hidden" id="hdrAdminBtn">Admin Panel</button>
+          </div>
+        </div>
+        <nav class="tabs" id="tabs">
+          <button class="tab-btn active" data-t="feed"><i class="fa-solid fa-house"></i><span>হোম ফিড</span></button>
+          <button class="tab-btn" data-t="msg"><i class="fa-brands fa-facebook-messenger"></i><span>মেসেঞ্জার</span></button>
+          <button class="tab-btn" data-t="profile"><i class="fa-solid fa-user"></i><span>প্রোফাইল</span></button>
+          <button class="tab-btn" data-t="settings"><i class="fa-solid fa-gear"></i><span>সেটিংস</span></button>
+          <button class="tab-btn hidden" id="adminTab" data-t="admin"><i class="fa-solid fa-shield-halved"></i><span>অ্যাডমিন</span></button>
+        </nav>
+      </header>
+      <div id="view"></div>
+    </div>
+  </div>
+
+  <div id="postModal" class="modal-bg hidden">
+    <div class="modal">
+      <h3 style="margin-bottom:10px;">পোস্ট তৈরি করুন</h3>
+      <textarea id="postTxt" rows="4" class="textarea" placeholder="আপনার মনে কি আছে, বিস্তারিত লিখুন..." style="margin-bottom:10px;"></textarea>
+      <div class="row">
+        <button class="btn btn-light" id="postCancel" style="flex:1;">বাতিল</button>
+        <button class="btn btn-blue" id="postSave" style="flex:2;">পোস্ট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const KEY = 'litesms_standalone_v1';
+    const seed = () => ({
+      currentId: null,
+      users: [
+        { id: 'u1', name: 'Zilani Ahamed', contact: 'zilani@litesms.com', role: 'superadmin', verified: true, banned: false, color: '#1877F2', bio: 'প্রতিষ্ঠাতা ও সুপার অ্যাডমিন — LikeMe.Com', location: 'ঢাকা, বাংলাদেশ', joined: 'জানুয়ারি ২০২৪', followers: 12450, locked: false, pro: true, hash: '' },
+      ],
+      posts: [
+        { id: 'p1', authorId: 'u1', text: 'LikeMe.Com-এ সবাইকে স্বাগতম! এটি একটি দ্রুত, হালকা ও নিরাপদ বাংলা সামাজিক নেটওয়ার্ক।', likes: [], comments: [], shares: 0, time: Date.now() - 1200000 },
+      ],
+      messages: [],
+    });
+
+    function load() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEY)) || seed();
+        parsed.users = parsed.users.map(x => ({ ...x, role: (x.id === 'u1' && x.name.toLowerCase() === 'zilani ahamed') ? 'superadmin' : 'user' }));
+        return parsed;
+      } catch { return seed(); }
+    }
+    function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+    let db = load(); let tab = 'feed'; let peer = null;
+
+    function toast(t) {
+      const e = document.getElementById('toast');
+      e.textContent = t; e.classList.remove('hidden');
+      clearTimeout(e._t); e._t = setTimeout(() => e.classList.add('hidden'), 2000);
+    }
+    function el(tag, props = {}, kids = []) {
+      const n = document.createElement(tag);
+      Object.entries(props).forEach(([k, v]) => {
+        if (k === 'className') n.className = v;
+        else if (k === 'textContent') n.textContent = v;
+        else if (k.startsWith('on')) n.addEventListener(k.slice(2).toLowerCase(), v);
+        else n.setAttribute(k, v);
+      });
+      kids.forEach(c => { if (typeof c === 'string') n.appendChild(document.createTextNode(c)); else if (c) n.appendChild(c); });
+      return n;
+    }
+    function me() { return db.users.find(u => u.id === db.currentId); }
+    function isAdmin(u) { return Boolean(u && u.role === 'superadmin' && u.name.trim().toLowerCase() === 'zilani ahamed'); }
+    function av(u, cls = '') { return el('span', { className: `avatar ${cls}`, style: `background:${u.color}`, textContent: u.name.split(' ').map(s => s[0]).slice(0, 2).join('') }); }
+
+    function render() {
+      const u = me();
+      document.getElementById('auth').classList.toggle('hidden', !!u);
+      document.getElementById('main').classList.toggle('hidden', !u);
+      if (!u) return;
+      const adm = isAdmin(u);
+      document.getElementById('hdrAdminBtn').classList.toggle('hidden', !adm);
+      document.getElementById('adminTab').classList.toggle('hidden', !adm);
+      document.getElementById('tabs').classList.toggle('has-admin', adm);
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.t === tab));
+      const root = document.getElementById('view');
+      root.innerHTML = '';
+
+      if (tab === 'feed') {
+        root.appendChild(el('div', { className: 'card row' }, [
+          av(u),
+          el('button', { className: 'input', style: 'text-align:left;color:#65676B;background:#F0F2F5;border-radius:20px;cursor:pointer;', textContent: 'আপনার মনে কি আছে, বিস্তারিত লিখুন...', onClick: () => document.getElementById('postModal').classList.remove('hidden') }),
+        ]));
+        db.posts.forEach(p => {
+          const author = db.users.find(x => x.id === p.authorId) || u;
+          const liked = p.likes.includes(u.id);
+          root.appendChild(el('div', { className: 'card' }, [
+            el('div', { className: 'between' }, [
+              el('div', { className: 'row' }, [av(author), el('div', {}, [el('div', { style: 'font-weight:700;font-size:14px;' }, [author.name, author.verified ? el('i', { className: 'fa-solid fa-circle-check verified' }) : null]), el('div', { className: 'muted', textContent: new Date(p.time).toLocaleString('bn-BD') })])]),
+              (isAdmin(u) || p.authorId === u.id) ? el('button', { className: 'btn btn-light', style: 'padding:4px 8px;font-size:12px;', textContent: 'মুছুন', onClick: () => { db.posts = db.posts.filter(x => x.id !== p.id); save(); render(); toast('পোস্ট মুছে ফেলা হয়েছে।'); } }) : null,
+            ]),
+            el('p', { style: 'margin:10px 0;line-height:1.5;', textContent: p.text }),
+            el('div', { className: 'between muted', style: 'margin-bottom:6px;' }, [el('span', { textContent: `${p.likes.length} লাইক` }), el('span', { textContent: `${p.comments.length} কমেন্ট · ${p.shares} শেয়ার` })]),
+            el('div', { className: 'post-actions' }, [
+              el('button', { className: `action-btn ${liked ? 'liked' : ''}`, textContent: liked ? 'লাইক করা হয়েছে' : 'লাইক', onClick: () => { p.likes = liked ? p.likes.filter(i => i !== u.id) : [...p.likes, u.id]; save(); render(); } }),
+              el('button', { className: 'action-btn', textContent: 'কমেন্ট', onClick: () => { toast('কমেন্ট যোগ করতে ফুল প্রিভিউ ব্যবহার করুন'); } }),
+              el('button', { className: 'action-btn', textContent: 'শেয়ার', onClick: () => { p.shares++; save(); render(); toast('পোস্ট শেয়ার হয়েছে!'); } }),
+            ]),
+          ]));
+        });
+      } else if (tab === 'msg') {
+        const card = el('div', { className: 'card' });
+        if (!peer) {
+          card.appendChild(el('h3', { style: 'margin-bottom:8px;', textContent: 'মেসেঞ্জার ও ইনবক্স' }));
+          db.users.filter(x => x.id !== u.id).forEach(x => {
+            card.appendChild(el('button', { className: 'row', style: 'width:100%;border:none;background:none;padding:10px 0;border-bottom:1px solid #EBEDF0;cursor:pointer;text-align:left;font-family:inherit;', onClick: () => { peer = x.id; render(); } }, [av(x), el('strong', { textContent: x.name })]));
+          });
+        } else {
+          const p = db.users.find(x => x.id === peer);
+          card.appendChild(el('div', { className: 'row', style: 'margin-bottom:10px;' }, [el('button', { className: 'btn btn-light', style: 'padding:4px 10px;', textContent: '←', onClick: () => { peer = null; render(); } }), av(p), el('strong', { textContent: p.name })]));
+          db.messages.filter(m => (m.from === u.id && m.to === peer) || (m.from === peer && m.to === u.id)).forEach(m => {
+            card.appendChild(el('div', { className: `bubble ${m.from === u.id ? 'me' : 'them'}`, textContent: m.text }));
+          });
+          const inp = el('input', { className: 'input', placeholder: 'বার্তা লিখুন...' });
+          card.appendChild(el('form', { className: 'row', style: 'margin-top:8px;', onSubmit: e => { e.preventDefault(); if (!inp.value.trim()) return; db.messages.push({ from: u.id, to: peer, text: inp.value.trim() }); save(); render(); } }, [inp, el('button', { className: 'btn btn-blue', style: 'width:auto;', textContent: 'পাঠান' })]));
+        }
+        root.appendChild(card);
+      } else if (tab === 'profile') {
+        root.appendChild(el('div', { className: 'card' }, [
+          el('div', { className: 'cover' }),
+          av(u, 'p-av'),
+          el('h2', {}, [u.name, u.verified ? el('i', { className: 'fa-solid fa-circle-check verified' }) : null]),
+          el('p', { style: 'margin:6px 0;', textContent: u.bio }),
+          el('div', { className: 'muted', textContent: `${u.location} · ${u.joined} · ${u.followers} অনুসারী` }),
+        ]));
+      } else if (tab === 'settings') {
+        root.appendChild(el('div', { className: 'card' }, [
+          el('h3', { style: 'margin-bottom:10px;', textContent: 'প্রোফাইল সেটিংস' }),
+          el('button', { className: 'btn btn-light', style: 'width:100%;margin-bottom:8px;', textContent: 'প্রোফাইল লিংক কপি করুন', onClick: () => { navigator.clipboard?.writeText(location.href); toast('লিংক কপি হয়েছে!'); } }),
+          el('button', { className: 'btn btn-red', style: 'width:100%;', textContent: 'লগআউট করুন', onClick: () => { db.currentId = null; save(); render(); } }),
+        ]));
+      } else if (tab === 'admin' && adm) {
+        const card = el('div', { className: 'card' }, [
+          el('h3', { style: 'margin-bottom:10px;', textContent: 'অফিসিয়াল অ্যাডমিন কন্ট্রোল প্যানেল' }),
+          el('div', { className: 'stats' }, [
+            el('div', { className: 'stat' }, [el('b', { textContent: String(db.users.length) }), 'মোট সদস্য']),
+            el('div', { className: 'stat' }, [el('b', { textContent: String(db.users.filter(x => x.verified).length) }), 'ভেরিফায়েড']),
+            el('div', { className: 'stat' }, [el('b', { textContent: String(db.posts.length) }), 'মোট পোস্ট']),
+          ]),
+        ]);
+        db.users.forEach(x => {
+          card.appendChild(el('div', { style: 'border-bottom:1px solid #EBEDF0;padding:10px 0;' }, [
+            el('div', { style: 'font-weight:700;' }, [x.name, x.verified ? el('i', { className: 'fa-solid fa-circle-check verified' }) : null]),
+            el('div', { className: 'muted', textContent: `${x.role} · ${x.banned ? 'Banned' : 'Active'}` }),
+            el('div', { className: 'row', style: 'flex-wrap:wrap;margin-top:6px;' }, [
+              el('button', { className: 'btn btn-blue', style: 'width:auto;padding:5px 10px;font-size:12px;', textContent: x.verified ? 'ভেরিফাই তুলুন' : 'ভেরিফাই করুন', onClick: () => { x.verified = !x.verified; save(); render(); } }),
+              !isAdmin(x) ? el('button', { className: 'btn btn-red', style: 'padding:5px 10px;font-size:12px;', textContent: x.banned ? 'আনব্যান করুন' : 'ব্যান করুন', onClick: () => { x.banned = !x.banned; save(); render(); } }) : null,
+            ]),
+          ]));
+        });
+        root.appendChild(card);
+      }
+    }
+
+    document.getElementById('loginBtn').onclick = () => {
+      const id = document.getElementById('uIn').value.trim().toLowerCase();
+      const found = db.users.find(u => u.name.toLowerCase() === id || u.contact.toLowerCase() === id);
+      if (!found) return toast('সঠিক ইউজারনেম বা মোবাইল নম্বর লিখুন।');
+      if (found.banned) return toast('এই অ্যাকাউন্টটি ব্যান করা হয়েছে।');
+      db.currentId = found.id; save(); render();
+    };
+    document.getElementById('regOpenBtn').onclick = () => {
+      const newU = { id: 'u_' + Date.now(), name: 'নতুন সদস্য', contact: '017' + Math.floor(10000000 + Math.random() * 89999999), role: 'user', verified: false, banned: false, color: '#6D28D9', bio: 'LiteSms এর নতুন সদস্য।', location: 'বাংলাদেশ', joined: 'আজ', followers: 1, locked: false, pro: false };
+      db.users.push(newU); db.currentId = newU.id; save(); render(); toast('নতুন অ্যাকাউন্ট তৈরি হয়েছে!');
+    };
+    document.getElementById('newPostBtn').onclick = () => document.getElementById('postModal').classList.remove('hidden');
+    document.getElementById('postCancel').onclick = () => document.getElementById('postModal').classList.add('hidden');
+    document.getElementById('postSave').onclick = () => {
+      const txt = document.getElementById('postTxt').value.trim();
+      if (!txt) return toast('পোস্টের লেখা লিখুন।');
+      db.posts.unshift({ id: 'p_' + Date.now(), authorId: db.currentId, text: txt, likes: [], comments: [], shares: 0, time: Date.now() });
+      document.getElementById('postTxt').value = '';
+      document.getElementById('postModal').classList.add('hidden');
+      save(); render(); toast('পোস্ট প্রকাশিত হয়েছে!');
+    };
+    document.getElementById('hdrAdminBtn').onclick = () => { tab = 'admin'; render(); };
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; render(); }));
+    render();
+  </script>
+</body>
+</html>
